@@ -1,0 +1,33 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="container mt-5 text-center">
+
+    <h1 class="display-4 fw-bold">Welcome to EventEase</h1>
+
+    <p class="lead mt-3">
+        Your simple and reliable event management system for booking, organizing, and managing events with ease.
+    </p>
+
+    <hr class="my-4" />
+
+    <p>
+        Get started by exploring venues, creating events, or managing your bookings all in one place.
+    </p>
+
+    <div class="mt-4">
+        <a class="btn btn-primary btn-lg mx-2" asp-controller="Event" asp-action="Index">
+            View Events
+        </a>
+
+        <a class="btn btn-outline-primary btn-lg mx-2" asp-controller="Venue" asp-action="Index">
+            Browse Venues
+        </a>
+
+        <a class="btn btn-success btn-lg mx-2" asp-controller="Booking" asp-action="Index">
+            My Bookings
+        </a>
+    </div>
+
+</div>
