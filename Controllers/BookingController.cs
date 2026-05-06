@@ -14,122 +14,216 @@ namespace EventEase.Controllers
             _context = context;
         }
 
-        // GET: Booking
-        public async Task<IActionResult> Index()
+        // ── INDEX (Consolidated Booking View + Search) ────────────────────────
+        // Part 2C: consolidated view with Event and Venue data joined
+        // Searchable by BookingID or Event Name
+        public async Task<IActionResult> Index(string searchString)
         {
-            var bookings = await _context.Booking
+            var bookings = _context.Booking
                 .Include(b => b.Event)
+                    .ThenInclude(e => e!.Venue)
                 .Include(b => b.Venue)
-                .ToListAsync();
+                .AsQueryable();
 
-            return View(bookings);
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                string lower = searchString.Trim().ToLower();
+
+                bookings = bookings.Where(b =>
+                    b.BookingID.ToString().Contains(lower) ||
+                    (b.Event != null && b.Event.EventName != null &&
+                     b.Event.EventName.ToLower().Contains(lower)) ||
+                    (b.Venue != null && b.Venue.VenueName != null &&
+                     b.Venue.VenueName.ToLower().Contains(lower))
+                );
+            }
+
+            ViewData["CurrentFilter"] = searchString;
+
+            return View(await bookings.ToListAsync());
         }
 
-        // GET: Booking/Create
+        // ── CREATE GET ───────────────────────────────────────────────────────
         public IActionResult Create()
         {
             ViewData["Events"] = new SelectList(_context.Event, "EventID", "EventName");
             ViewData["Venues"] = new SelectList(_context.Venue, "VenueID", "VenueName");
-
             return View();
         }
 
-        // POST: Booking/Create
+        // ── CREATE POST ──────────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Booking booking)
         {
-            var eventDate = _context.Event
-                .FirstOrDefault(e => e.EventID == booking.EventID)?.EventDate;
+            // Fetch the event to check its date
+            var selectedEvent = await _context.Event
+                .FirstOrDefaultAsync(e => e.EventID == booking.EventID);
 
-            var conflict = await _context.Booking
-                .AnyAsync(b => b.VenueID == booking.VenueID &&
-                               _context.Event.Any(e =>
-                                   e.EventID == b.EventID &&
-                                   e.EventDate == eventDate));
-
-            if (conflict)
+            if (selectedEvent == null)
             {
-                ModelState.AddModelError("", "This venue is already booked for that date.");
+                ModelState.AddModelError("", "The selected event was not found.");
+            }
+            else
+            {
+                // Part 2B: Double booking prevention
+                // Check if the same venue already has a booking on the same date
+                bool conflict = await _context.Booking
+                    .Include(b => b.Event)
+                    .AnyAsync(b =>
+                        b.VenueID == booking.VenueID &&
+                        b.Event!.EventDate.Date == selectedEvent.EventDate.Date);
+
+                if (conflict)
+                {
+                    ModelState.AddModelError("",
+                        $"⚠ Double booking detected: this venue is already reserved for " +
+                        $"{selectedEvent.EventDate:dd MMM yyyy}. Please choose a different venue or date.");
+                }
             }
 
             if (ModelState.IsValid)
             {
-                _context.Add(booking);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
+                booking.BookingDate = DateTime.Now;
+
+                try
+                {
+                    _context.Add(booking);
+                    await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Booking created successfully!";
+                    return RedirectToAction(nameof(Index));
+                }
+                catch (DbUpdateException)
+                {
+                    ModelState.AddModelError("", "A database error occurred. The venue may already be booked.");
+                }
             }
 
-            ViewData["Events"] = new SelectList(_context.Event, "EventID", "EventName");
-            ViewData["Venues"] = new SelectList(_context.Venue, "VenueID", "VenueName");
-
+            ViewData["Events"] = new SelectList(_context.Event, "EventID", "EventName", booking.EventID);
+            ViewData["Venues"] = new SelectList(_context.Venue, "VenueID", "VenueName", booking.VenueID);
             return View(booking);
         }
 
-        // GET: Booking/Details/1
+        // ── DETAILS ──────────────────────────────────────────────────────────
         public async Task<IActionResult> Details(int? id)
         {
-            if (id == null)
-                return NotFound();
+            if (id == null) return NotFound();
 
             var booking = await _context.Booking
                 .Include(b => b.Event)
                 .Include(b => b.Venue)
                 .FirstOrDefaultAsync(m => m.BookingID == id);
 
-            if (booking == null)
-                return NotFound();
+            if (booking == null) return NotFound();
 
             return View(booking);
         }
 
-        // GET: Booking/Edit/1
+        // ── EDIT GET ─────────────────────────────────────────────────────────
         public async Task<IActionResult> Edit(int? id)
         {
-            if (id == null)
-                return NotFound();
+            if (id == null) return NotFound();
 
             var booking = await _context.Booking.FindAsync(id);
+            if (booking == null) return NotFound();
 
-            if (booking == null)
-                return NotFound();
-
-            ViewData["Events"] = new SelectList(_context.Event, "EventID", "EventName", booking.EventID);
-            ViewData["Venues"] = new SelectList(_context.Venue, "VenueID", "VenueName", booking.VenueID);
+            ViewData["Events"] = new SelectList(
+                _context.Event, "EventID", "EventName", booking.EventID);
+            ViewData["Venues"] = new SelectList(
+                _context.Venue, "VenueID", "VenueName", booking.VenueID);
 
             return View(booking);
         }
 
-        // POST: Booking/Edit/1
+        // ── EDIT POST ────────────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Booking booking)
         {
-            if (id != booking.BookingID)
-                return NotFound();
+            if (id != booking.BookingID) return NotFound();
 
             if (ModelState.IsValid)
             {
+                // Re-check for double booking when editing (exclude self)
+                var selectedEvent = await _context.Event
+                    .FirstOrDefaultAsync(e => e.EventID == booking.EventID);
+
+                if (selectedEvent != null)
+                {
+                    bool conflict = await _context.Booking
+                        .Include(b => b.Event)
+                        .AnyAsync(b =>
+                            b.BookingID != booking.BookingID &&
+                            b.VenueID == booking.VenueID &&
+                            b.Event!.EventDate.Date == selectedEvent.EventDate.Date);
+
+                    if (conflict)
+                    {
+                        ModelState.AddModelError("",
+                            $"⚠ Double booking detected: this venue is already reserved for " +
+                            $"{selectedEvent.EventDate:dd MMM yyyy}.");
+
+                        ViewData["Events"] = new SelectList(
+                            _context.Event, "EventID", "EventName", booking.EventID);
+                        ViewData["Venues"] = new SelectList(
+                            _context.Venue, "VenueID", "VenueName", booking.VenueID);
+
+                        return View(booking);
+                    }
+                }
+
                 try
                 {
                     _context.Update(booking);
                     await _context.SaveChangesAsync();
+                    TempData["SuccessMessage"] = "Booking updated successfully.";
+                    return RedirectToAction(nameof(Index));
                 }
                 catch (DbUpdateConcurrencyException)
                 {
                     if (!_context.Booking.Any(e => e.BookingID == booking.BookingID))
                         return NotFound();
-                    else
-                        throw;
+                    throw;
                 }
-
-                return RedirectToAction(nameof(Index));
             }
 
-            ViewData["Events"] = new SelectList(_context.Event, "EventID", "EventName", booking.EventID);
-            ViewData["Venues"] = new SelectList(_context.Venue, "VenueID", "VenueName", booking.VenueID);
+            ViewData["Events"] = new SelectList(
+                _context.Event, "EventID", "EventName", booking.EventID);
+            ViewData["Venues"] = new SelectList(
+                _context.Venue, "VenueID", "VenueName", booking.VenueID);
 
             return View(booking);
+        }
+
+        // ── DELETE GET ───────────────────────────────────────────────────────
+        public async Task<IActionResult> Delete(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var booking = await _context.Booking
+                .Include(b => b.Event)
+                .Include(b => b.Venue)
+                .FirstOrDefaultAsync(m => m.BookingID == id);
+
+            if (booking == null) return NotFound();
+
+            return View(booking);
+        }
+
+        // ── DELETE POST ──────────────────────────────────────────────────────
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var booking = await _context.Booking.FindAsync(id);
+
+            if (booking == null) return NotFound();
+
+            _context.Booking.Remove(booking);
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Booking deleted successfully.";
+            return RedirectToAction(nameof(Index));
         }
     }
 }
