@@ -6,7 +6,7 @@ namespace EventEase.Services
     /// <summary>
     /// Handles all image upload operations to Azure Blob Storage / Azurite emulator.
     /// Container name in development: venue-images (UseDevelopmentStorage=true)
-    /// </summary>
+    /// </summary>  
     public class BlobStorageService
     {
         private readonly string _connectionString;
