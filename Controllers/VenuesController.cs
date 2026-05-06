@@ -152,7 +152,7 @@ namespace EventEase.Controllers
 
         // ── DETAILS ──────────────────────────────────────────────────────────
         public async Task<IActionResult> Details(int? id)
-        { 
+        {  
             if (id == null) return NotFound();
 
             var venue = await _context.Venue.FirstOrDefaultAsync(m => m.VenueID == id);

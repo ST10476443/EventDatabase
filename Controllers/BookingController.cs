@@ -209,7 +209,7 @@ namespace EventEase.Controllers
 
             return View(booking);
         }
-         
+          
         // ── DELETE POST ──────────────────────────────────────────────────────
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
