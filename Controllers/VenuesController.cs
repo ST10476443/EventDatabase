@@ -146,7 +146,7 @@ namespace EventEase.Controllers
             _context.Venue.Remove(venue);
             await _context.SaveChangesAsync();
 
-            TempData["SuccessMessage"] = "Venue deleted successfully.";
+            TempData["SuccessMessage"] = "Venue deleted successfully."; 
             return RedirectToAction(nameof(Index));
         }
 
