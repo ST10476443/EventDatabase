@@ -19,7 +19,7 @@ namespace EventEase.Controllers
         {
             var events = await _context.Event
                 .Include(e => e.Venue)
-                .ToListAsync();
+                .ToListAsync(); 
 
             return View(events);
         }

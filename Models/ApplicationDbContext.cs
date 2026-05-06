@@ -12,7 +12,7 @@ namespace EventEase.Models
         public DbSet<Venue> Venue { get; set; }
         public DbSet<Event> Event { get; set; }
         public DbSet<Booking> Booking { get; set; }
-
+          
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
