@@ -18,7 +18,7 @@ namespace EventEase.Controllers
         public async Task<IActionResult> Index()
         {
             var events = await _context.Event
-                .Include(e => e.Venue)
+                .Include(e => e.Venue) 
                 .ToListAsync(); 
 
             return View(events);
