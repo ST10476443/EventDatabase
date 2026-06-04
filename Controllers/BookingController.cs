@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EventEase.Controllers
 {  
-    public class BookingController : Controller
+    public class BookingController : Controller              
     {
         private readonly ApplicationDbContext _context;          
 
