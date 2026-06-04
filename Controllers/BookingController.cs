@@ -7,7 +7,7 @@ namespace EventEase.Controllers
 {
     public class BookingController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;        
 
         public BookingController(ApplicationDbContext context)
         {
