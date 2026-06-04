@@ -32,4 +32,4 @@ namespace EventEase.Models
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }
-}
+} 

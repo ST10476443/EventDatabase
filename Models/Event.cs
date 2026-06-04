@@ -21,7 +21,7 @@ namespace EventEase.Models
         public string? Description { get; set; }
 
         // Optional venue association — event can be loaded before venue is booked
-        public int? VenueID { get; set; }
+        public int? VenueID { get; set; } 
         public Venue? Venue { get; set; }
 
         // Navigation property

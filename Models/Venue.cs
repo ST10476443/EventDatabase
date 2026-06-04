@@ -24,7 +24,7 @@ namespace EventEase.Models
         [Display(Name = "Image")]
         public string? ImageUrl { get; set; }
 
-        /// <summary>
+        /// <summary> 
         /// Holds the uploaded file during form submission.
         /// [NotMapped] so EF Core does not try to persist this to the database.
         /// </summary>

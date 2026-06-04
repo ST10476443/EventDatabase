@@ -17,7 +17,7 @@ namespace EventEase.Models
         public int VenueID { get; set; }
         public Venue? Venue { get; set; }
 
-        [Display(Name = "Booking Date")]
+        [Display(Name = "Booking Date")] 
         public DateTime BookingDate { get; set; } = DateTime.Now;
     }
 }
