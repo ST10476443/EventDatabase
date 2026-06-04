@@ -63,7 +63,7 @@ namespace EventEase.Controllers
             return View(eventModel);
         }
 
-        // ── EDIT POST ────────────────────────────────────────────────────────
+        // ── EDIT POST ──────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Event eventModel)
@@ -82,8 +82,8 @@ namespace EventEase.Controllers
             ViewBag.Venues = new SelectList(_context.Venue, "VenueID", "VenueName", eventModel.VenueID);
             return View(eventModel);
         }
-
-        // ── DELETE GET ───────────────────────────────────────────────────────
+          
+        // ── DELETE GET ──────────────────────────────────────────────
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null) return NotFound();
