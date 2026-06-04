@@ -2,7 +2,7 @@
 using EventEase.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-
+  
 namespace EventEase.Controllers
 {
     public class VenueController : Controller
