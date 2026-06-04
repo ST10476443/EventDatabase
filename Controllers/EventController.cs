@@ -63,7 +63,7 @@ namespace EventEase.Controllers
             return View(eventModel);
         }
 
-        // ── EDIT POST ──────────────────────────────────────────────────
+        // ── EDIT POST ────────────────────────────────────────────────
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Event eventModel)
