@@ -7,7 +7,7 @@ namespace EventEase.Controllers
 {
     public class EventController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context; 
 
         public EventController(ApplicationDbContext context)
         {
