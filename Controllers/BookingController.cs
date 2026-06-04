@@ -14,9 +14,7 @@ namespace EventEase.Controllers
             _context = context;
         }
 
-        // ── INDEX (Consolidated Booking View + Search) ────────────────────────
-        // Part 2C: consolidated view with Event and Venue data joined
-        // Searchable by BookingID or Event Name
+        
         public async Task<IActionResult> Index(string searchString)
         {
             var bookings = _context.Booking
