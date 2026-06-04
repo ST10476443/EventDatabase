@@ -8,7 +8,7 @@ namespace EventEase.Controllers
     public class VenueController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly BlobStorageService _blobService;
+        private readonly BlobStorageService _blobService; 
           
         public VenueController(ApplicationDbContext context, BlobStorageService blobService)
         {
